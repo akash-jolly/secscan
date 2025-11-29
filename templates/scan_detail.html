@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Scan Result</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+            color: #222;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .box {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            margin-top: 25px;
+            border-bottom: 2px solid #e5e5e5;
+            padding-bottom: 6px;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin-top: 10px;
+        }
+
+        ul li {
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        ul li:last-child {
+            border-bottom: none;
+        }
+
+        strong {
+            color: #000;
+        }
+
+        /* green/red statuses */
+        .good { color: green; font-weight: bold; }
+        .bad { color: red; font-weight: bold; }
+
+        .risk-score {
+            font-size: 24px;
+            font-weight: 700;
+            margin-top: 10px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 30px;
+            color: #2563eb;
+            text-decoration: none;
+            font-size: 15px;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .endpoint-url {
+            font-weight: 600;
+        }
+
+        hr {
+            margin: 40px 0;
+            border: none;
+            border-top: 1px solid #ddd;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Scan Result</h1>
+
+<div class="box">
+
+    <p><strong>URL:</strong> {{ scan.url }}</p>
+    <p><strong>Summary:</strong> {{ scan.summary }}</p>
+
+    <h2>Scan Information</h2>
+    <ul>
+        <li><strong>URL:</strong> {{ scan.url }}</li>
+        <li><strong>Scan Time:</strong> {{ scan.created_at }}</li>
+
+        <li><strong>Reachable:</strong>
+            <span class="{% if scan.reachable %}good{% else %}bad{% endif %}">
+                {{ scan.reachable|yesno:"Yes,No" }}
+            </span>
+        </li>
+
+        <li><strong>Status Code:</strong> {{ scan.status_code }}</li>
+
+        <li><strong>HTTPS Enabled:</strong>
+            <span class="{% if scan.is_https %}good{% else %}bad{% endif %}">
+                {{ scan.is_https|yesno:"Yes,No" }}
+            </span>
+        </li>
+    </ul>
+
+    <h2>Security Header Check</h2>
+    <ul>
+        <li><strong>CSP:</strong>
+            <span class="{% if scan.has_csp %}good{% else %}bad{% endif %}">
+                {{ scan.has_csp|yesno:"Present,Missing" }}
+            </span>
+        </li>
+
+        <li><strong>HSTS:</strong>
+            <span class="{% if scan.has_hsts %}good{% else %}bad{% endif %}">
+                {{ scan.has_hsts|yesno:"Present,Missing" }}
+            </span>
+        </li>
+
+        <li><strong>X-Frame-Options:</strong>
+            <span class="{% if scan.has_xfo %}good{% else %}bad{% endif %}">
+                {{ scan.has_xfo|yesno:"Present,Missing" }}
+            </span>
+        </li>
+
+        <li><strong>X-Content-Type-Options:</strong>
+            <span class="{% if scan.has_xcto %}good{% else %}bad{% endif %}">
+                {{ scan.has_xcto|yesno:"Present,Missing" }}
+            </span>
+        </li>
+    </ul>
+
+    <h2>Admin/Login Exposure</h2>
+    <ul>
+        <li><strong>Admin Path Found:</strong>
+            <span class="{% if scan.admin_path_found %}bad{% else %}good{% endif %}">
+                {{ scan.admin_path_found|yesno:"Yes,No" }}
+            </span>
+        </li>
+
+        <li><strong>Login Path Found:</strong>
+            <span class="{% if scan.login_path_found %}bad{% else %}good{% endif %}">
+                {{ scan.login_path_found|yesno:"Yes,No" }}
+            </span>
+        </li>
+    </ul>
+
+    <h2>Risk Score</h2>
+    <p class="risk-score">
+        <span class="{% if scan.risk_score <= 40 %}good{% elif scan.risk_score <= 70 %}neutral{% else %}bad{% endif %}">
+            {{ scan.risk_score }}
+        </span>
+        / 100
+    </p>
+
+    <hr>
+
+    <h2>Endpoints</h2>
+    <ul>
+        {% for ep in endpoints %}
+        <li>
+            <span class="endpoint-url">{{ ep.url }}</span>
+            —
+            <span class="{% if ep.status_code and ep.status_code < 400 %}good{% else %}bad{% endif %}">
+                status {{ ep.status_code }}
+            </span>,
+            {{ ep.forms_count }} forms
+        </li>
+        {% endfor %}
+    </ul>
+
+    <!-- <a class="back-link" href="{% url 'history' %}">Back to History</a> -->
+    <a class="back-link" href="{% url 'home' %}">Back to home</a>
+</div>
+
+</body>
+</html>
